@@ -1,0 +1,48 @@
+name: MixMusic iOS (unsigned IPA)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - uses: oven-sh/setup-bun@v2
+
+      - run: bun install --frozen-lockfile
+
+      - name: Set ios.distribution to unsigned
+        run: |
+          mv mygo.config.ts mygo.config.orig.ts
+          cat > mygo.config.ts <<'EOF'
+          import orig from "./mygo.config.orig.ts";
+
+          export default async (env) => {
+            const config =
+              typeof orig === "function" ? await orig(env) : await orig;
+            return {
+              ...config,
+              ios: { ...(config.ios ?? {}), distribution: "unsigned" },
+            };
+          };
+          EOF
+
+      - name: Build unsigned IPA
+        run: bun run build -- -platform ios
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mixmusic-ios-unsigned-ipa
+          path: |
+            build/**/*.ipa
+            dist/**/*.ipa
+          if-no-files-found: error
