@@ -20,7 +20,11 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      - run: bun add -d mygo-cli@latest
+      - run: bun add -d mygo-cli@1.0.0-beta.11
+
+      - run: |
+          go get github.com/egoist/mygo@v1.0.0-beta.11
+          go mod tidy
 
       - name: Set ios.distribution to unsigned
         run: |
