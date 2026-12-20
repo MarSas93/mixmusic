@@ -20,6 +20,8 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
+      - run: bun add -d mygo-cli@latest
+
       - name: Set ios.distribution to unsigned
         run: |
           mv mygo.config.ts mygo.config.orig.ts
